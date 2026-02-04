@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>Socket.io rooms test</title>
+</head>
+<body>
+  <h2>Socket.io rooms test</h2>
+
+  <input id="room" placeholder="room id" />
+  <button onclick="joinRoom()">Join room</button>
+  <button onclick="leaveRoom()">Leave room</button>
+
+  <br /><br />
+
+  <input id="msg" placeholder="message" />
+  <button onclick="sendMessage()">Send message</button>
+
+  <ul id="messages"></ul>
+
+  <!-- 🔥 1. ПІДКЛЮЧАЄМО SOCKET.IO -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.min.js"></script>
+
+  <!-- 🔥 2. ТВОЯ ЛОГІКА -->
+  <script>
+    const socket = io("https://backendfastline.onrender.com", {
+      transports: ["websocket"],
+    });
+
+    socket.on("connect", () => {
+      console.log("connected", socket.id);
+    });
+
+    socket.on("new_message", (msg) => {
+      const li = document.createElement("li");
+      li.textContent = `${msg.from}: ${msg.text}`;
+      document.getElementById("messages").appendChild(li);
+    });
+
+    function joinRoom() {
+      const room = document.getElementById("room").value;
+      socket.emit("join_room", { roomId: room });
+    }
+
+    function leaveRoom() {
+      const room = document.getElementById("room").value;
+      socket.emit("leave_room", { roomId: room });
+    }
+
+    function sendMessage() {
+      const room = document.getElementById("room").value;
+      const text = document.getElementById("msg").value;
+
+      socket.emit("send_message", {
+        roomId: room,
+        text: text,
+      });
+    }
+  </script>
+</body>
+</html>
